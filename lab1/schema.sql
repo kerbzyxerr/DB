@@ -75,6 +75,4 @@ CREATE TABLE medical.appointment_diagnoses (
     CONSTRAINT ck_ad_note CHECK (btrim(clinical_note) <> '')
 );
 
-CREATE INDEX ix_doctors_specialty ON medical.doctors (specialty_id);
-CREATE INDEX ix_ad_diagnosis ON medical.appointment_diagnoses (diagnosis_id);
 COMMIT;
