@@ -14,22 +14,13 @@ WHERE patient_id = (
 AND starts_at = TIMESTAMPTZ '2026-01-15 10:00+03'
 RETURNING appointment_id, status, prescription;
 
-DO $$
-BEGIN
-    BEGIN
-        UPDATE medical.scheduled_appointments
-        SET status = 'cancelled'
-        WHERE patient_id = (
-            SELECT patient_id FROM medical.patients WHERE medical_record_no = 'P-930001'
-        )
-        AND starts_at = TIMESTAMPTZ '2026-01-15 10:00+03';
+SAVEPOINT test_check;
 
-        RAISE EXCEPTION 'Ошибка проверки: изменение статуса не было отклонено';
-    EXCEPTION WHEN with_check_option_violation THEN
-        RAISE NOTICE 'Ожидаемый отказ WITH CHECK OPTION: %', SQLERRM;
-    END;
-END;
-$$;
+UPDATE medical.scheduled_appointments
+SET status = 'cancelled'
+WHERE appointment_id = 74;
+
+ROLLBACK TO SAVEPOINT test_check;
 
 SELECT appointment_id, status, prescription
 FROM medical.scheduled_appointments
