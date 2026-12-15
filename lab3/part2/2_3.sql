@@ -2,7 +2,7 @@ CREATE OR REPLACE VIEW medical.scheduled_appointments AS
 SELECT appointment_id, patient_id, starts_at, ends_at, status, complaint, prescription
 FROM medical.appointments
 WHERE status = 'scheduled'
-WITH CASCADED CHECK OPTION;
+WITH CHECK OPTION;
 
 BEGIN;
 

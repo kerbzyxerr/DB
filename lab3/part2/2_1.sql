@@ -8,21 +8,19 @@ SELECT
     a.status,
     a.complaint,
     a.prescription,
-    x.doctors
+    STRING_AGG(
+        d.full_name || ' (' || s.name || ')', ', ' ORDER BY d.doctor_id
+    ) AS doctors
 FROM medical.appointments a
 JOIN medical.patients p
     ON p.patient_id = a.patient_id
-LEFT JOIN LATERAL (
-    SELECT STRING_AGG(
-        d.full_name || ' (' || s.name || ')', ', ' ORDER BY d.doctor_id
-    ) AS doctors
-    FROM medical.appointment_doctors ad
-    JOIN medical.doctors d
-        ON d.doctor_id = ad.doctor_id
-    JOIN medical.specialties s
-        ON s.specialty_id = d.specialty_id
-    WHERE ad.appointment_id = a.appointment_id
-) AS x ON TRUE;
+LEFT JOIN medical.appointment_doctors ad
+    ON ad.appointment_id = a.appointment_id
+LEFT JOIN medical.doctors d
+    ON d.doctor_id = ad.doctor_id
+LEFT JOIN medical.specialties s
+    ON s.specialty_id = d.specialty_id
+GROUP BY a.appointment_id, p.full_name;
 
 BEGIN;
 
